@@ -22,7 +22,7 @@ def main():
     engine = MangaOcrEngine()
 
     print(f"Processing image: {args.image}...")
-    cleaned_img, metadata_list = engine.process(args.image)
+    cleaned_img, metadata_list, _ = engine.process(args.image)
 
     output_img_path = os.path.join(output_dir, "cleaned_image.jpg")
     cleaned_img.save(output_img_path)

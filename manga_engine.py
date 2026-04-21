@@ -121,16 +121,16 @@ class MangaOcrEngine():
             white_pixels = np.sum(roi_gray > 210)
             white_ratio = white_pixels / total_pixels
 
-            if white_ratio < 0.45:
-                continue
+            is_floating = bool(white_ratio < 0.45)
 
             roi_mask = mask_raw[y_min:y_max, x_min:x_max]
             contours, _ = cv2.findContours(roi_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
             if contours:
-                all_pts = np.vstack(contours)
-                hull_offset = cv2.convexHull(all_pts) + [x_min, y_min]
-                cv2.drawContours(final_solid_mask, [hull_offset], -1, 255, -1)
-                cv2.drawContours(final_solid_mask, [hull_offset], -1, 255, 3)
+                if not is_floating:
+                    all_pts = np.vstack(contours)
+                    hull_offset = cv2.convexHull(all_pts) + [x_min, y_min]
+                    cv2.drawContours(final_solid_mask, [hull_offset], -1, 255, -1)
+                    cv2.drawContours(final_solid_mask, [hull_offset], -1, 255, 3)
 
             try: 
                 text = self.mocr(img_pil.crop((x_min, y_min, x_max, y_max)))
@@ -140,11 +140,12 @@ class MangaOcrEngine():
             metadata.append({
                 "id": box_id,
                 "box": [x_min, y_min, x_max - x_min, y_max - y_min],
-                "original_text": text
+                "original_text": text,
+                "is_floating": is_floating
             })
             box_id += 1
 
         mask_pil = Image.fromarray(final_solid_mask)
         cleaned_img = self.lama(img_pil, mask_pil)
 
-        return cleaned_img, metadata
+        return cleaned_img, metadata, mask_pil
