@@ -1,0 +1,14 @@
+google-genai
+pydantic
+python-dotenv
+opencv-python
+Pillow
+numpy==1.26.4
+manga-ocr
+simple-lama-inpainting
+torch
+torchvision
+torchsummary
+shapely
+pyclipper
+ultralytics
